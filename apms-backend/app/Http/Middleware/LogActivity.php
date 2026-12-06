@@ -17,6 +17,7 @@ class LogActivity
 {
     private const SUBJECTS = [
         'enrollment' => 'enrollment report',
+        'student-performance' => 'academic performance report',
         'retention-reports' => 'retention report',
         'retention-records' => 'retention record',
         'employees' => 'faculty record',
@@ -35,7 +36,7 @@ class LogActivity
     private const SKIP = ['notifications', 'logout', 'logout-all'];
 
     // Records a Department Head or Dean sends back after correcting them.
-    private const RESUBMITTED = ['enrollment', 'employees', 'dept-achievements'];
+    private const RESUBMITTED = ['enrollment', 'student-performance', 'employees', 'dept-achievements'];
 
     public function handle(Request $request, Closure $next): Response
     {

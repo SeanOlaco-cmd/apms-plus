@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Award, Briefcase, ClipboardList, PieChart as PieIcon, Presentation, UserMinus, Users } from "lucide-react";
+import { Award, Briefcase, ClipboardList, GraduationCap, PieChart as PieIcon, Presentation, UserMinus, Users } from "lucide-react";
+import { ColumnChart } from "../../components/charts";
+import PerformanceSummary from "../../components/PerformanceSummary";
+import { gwaText } from "../../lib/performance";
 import { useAcademic } from "../../context/AcademicContext";
 import { num } from "../../lib/format";
 import { cellValue } from "../../lib/deptAchievements";
@@ -48,7 +51,7 @@ export default function PresidentOverview() {
   return (
     <>
       <PageHeader eyebrow="College President Dashboard" title="College Overview"
-        subtitle="Enrollment and retention across the college, based on fully approved reports."
+        subtitle="Enrollment, retention and academic performance across the college, based on fully approved reports."
         right={<Button icon={Presentation} onClick={() => navigate("/dashboard/print")}>Print &amp; Present</Button>} />
 
       <Card>
@@ -61,6 +64,27 @@ export default function PresidentOverview() {
             <Tile icon={UserMinus} tone="red" label="Total Dropouts" value={num(c.dropouts)} note="selected period"
               delta={vs(c.dropouts, before?.dropouts, true)} />
           </TileGrid>
+        )}
+      </Card>
+
+      <Card>
+        <SectionTitle icon={GraduationCap} tone="green" title="Academic Performance"
+          subtitle="College-wide student standings, passing rate and average GWA (latest approved report per program)." />
+        {loading ? <Loading /> : !c.performance.reports ? <Empty>No approved academic performance reports for this period yet.</Empty> : (
+          <>
+            <PerformanceSummary report={c.performance}
+              previous={before?.performance?.reports ? before.performance : null} previousLabel={previousLabel} />
+            <div className="mt-4">
+              <p className="ap-label">Passing rate per school</p>
+              <ColumnChart label="Passing rate per school" legend={false}
+                categories={c.perfBySchool.map((s) => s.label)}
+                series={[{ name: "Passing rate", color: "#1f9d61", values: c.perfBySchool.map((s) => Number((s.passing_rate ?? 0).toFixed(1))) }]}
+                format={(v) => `${Number(v).toLocaleString("en-US", { maximumFractionDigits: 1 })}%`} />
+              <p className="ap-hint">
+                Average GWA per school: {c.perfBySchool.filter((s) => s.reports).map((s) => `${s.label} ${gwaText(s.average_gwa)}`).join(" · ") || "—"}
+              </p>
+            </div>
+          </>
         )}
       </Card>
 

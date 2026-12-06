@@ -14,6 +14,7 @@ use App\Http\Controllers\PasswordResetRequestController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\SchoolController;
 use App\Http\Controllers\SecurityLogController;
+use App\Http\Controllers\StudentPerformanceController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\LogActivity;
 use Illuminate\Support\Facades\Route;
@@ -45,12 +46,12 @@ Route::middleware(['auth:sanctum', 'throttle:api', LogActivity::class])->group(f
     // generic {id} silently injects a blank/wrong model, which is what
     // made every Dean approval fail. This is the fix.
     // ---------------------------------------------------------------
-    // Only Enrollment still uses this shared flow. The old modules it once served
-    // (retention rates, shiftee/transferee, faculty performance, achievements,
-    // board exams, student performance) were replaced in the revision and are closed.
+    // Enrollment and (apms-plus) Academic Performance use this shared flow:
+    // DH submits -> Dean pre-approves -> VPAA gives final approval.
     foreach (
         [
             'enrollment' => ['controller' => EnrollmentController::class, 'param' => 'enrollment'],
+            'student-performance' => ['controller' => StudentPerformanceController::class, 'param' => 'studentPerformance'],
         ] as $uri => $config
     ) {
         $controller = $config['controller'];

@@ -5,6 +5,7 @@ import api from "../api/axios";
 import useApi, { apiError } from "../lib/useApi";
 import { isMajor, programName } from "../lib/academic";
 import EnrollmentGrid from "./EnrollmentGrid";
+import PerformanceSummary from "./PerformanceSummary";
 import RetentionProfile from "./RetentionProfile";
 import { profileText } from "../lib/retention";
 import { formatDate, num } from "../lib/format";
@@ -20,7 +21,8 @@ export default function ReportReview({ viewer, backPath }) {
   const { kind, id } = useParams();
   const navigate = useNavigate();
   const isRetention = kind === "retention";
-  const base = isRetention ? `/retention-reports/${id}` : `/enrollment/${id}`;
+  const isPerformance = kind === "performance";
+  const base = isRetention ? `/retention-reports/${id}` : isPerformance ? `/student-performance/${id}` : `/enrollment/${id}`;
   const { data: report, loading, error } = useApi(base, { initial: null });
 
   const [reason, setReason] = useState("");
@@ -58,7 +60,7 @@ export default function ReportReview({ viewer, backPath }) {
       <PageHeader crumb="Approval of Reports" onBack={() => navigate(backPath)} showYear={false}
         title="Review Submission"
         subtitle={report
-          ? `${isRetention ? `Retention${report.batch > 1 ? ` (batch ${report.batch})` : ""}` : "Enrollment Data"} · ${programText} · ${period?.school_year?.replace("-", "–")} · ${period?.semester} Sem · submitted by Dept. Head, ${program?.code} on ${formatDate(report.created_at)}`
+          ? `${isRetention ? `Retention${report.batch > 1 ? ` (batch ${report.batch})` : ""}` : isPerformance ? "Academic Performance" : "Enrollment Data"} · ${programText} · ${period?.school_year?.replace("-", "–")} · ${period?.semester} Sem · submitted by Dept. Head, ${program?.code} on ${formatDate(report.created_at)}`
           : ""}
         right={report && (actionable
           ? <span className="ap-badge b-pending">Pending review</span>
@@ -67,7 +69,22 @@ export default function ReportReview({ viewer, backPath }) {
       {loading && <Card><Loading /></Card>}
       {error && <Notice kind="error">{error}</Notice>}
 
-      {report && !isRetention && (
+      {report && isPerformance && (
+        <Card>
+          <h2 className="ap-card-title mb-4">Submitted Academic Performance</h2>
+          <div className="ap-form-grid">
+            <LockedPeriod period={period} />
+            <div className="span-2">
+              <PerformanceSummary report={report} />
+            </div>
+            <Field label="Notes from department head" className="span-2">
+              <textarea className="ap-textarea" readOnly value={report.notes ?? ""} />
+            </Field>
+          </div>
+        </Card>
+      )}
+
+      {report && !isRetention && !isPerformance && (
         <Card>
           <h2 className="ap-card-title mb-4">Submitted Enrollment Data</h2>
           <div className="ap-form-grid">

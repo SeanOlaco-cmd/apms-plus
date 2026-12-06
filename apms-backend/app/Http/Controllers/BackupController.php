@@ -30,6 +30,7 @@ class BackupController extends Controller
         'achievement_modules',
         // records entered through the system
         'enrollment_data',
+        'student_performance',
         'retention_reports',
         'retention_records',
         'employee_data',

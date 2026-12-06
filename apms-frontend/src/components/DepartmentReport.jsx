@@ -1,4 +1,6 @@
 import { Award, Briefcase, GraduationCap, Users } from "lucide-react";
+import { gwaText, rateText } from "../lib/performance";
+import PerformanceSummary from "./PerformanceSummary";
 import { programName } from "../lib/academic";
 import { num } from "../lib/format";
 import { cellValue } from "../lib/deptAchievements";
@@ -17,7 +19,7 @@ export function FacultyTiles({ faculty }) {
   );
 }
 
-// One school's approved data: enrollment and retention per program, faculty,
+// One school's approved data: enrollment, retention and academic performance per program, faculty,
 // achievements and class monitoring. Used by Reports per Department, the
 // printed report and the presentation.
 export default function DepartmentReport({ summary, previousLogs = null, showMonitoring = true, paged = true }) {
@@ -54,6 +56,38 @@ export default function DepartmentReport({ summary, previousLogs = null, showMon
               </tbody>
             </table>
           </div>
+        )}
+      </Card>
+
+      <Card>
+        <SectionTitle icon={GraduationCap} tone="green" title="Academic Performance"
+          subtitle="Latest approved academic performance report per program: student standings, passing rate and average GWA." />
+        {!summary.performance?.reports ? <Empty>No approved academic performance reports for this department yet.</Empty> : (
+          <>
+            <PerformanceSummary report={summary.performance} />
+            <div className="ap-table-wrap mt-4">
+              <table className="ap-table">
+                <thead>
+                  <tr>{["Program", "Students", "Passed", "Failing", "INC", "Dropped", "Passing Rate", "Average GWA", "Honor Students"].map((h) => <th key={h} className="py-3 px-4">{h}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {perProgram.map(({ p, sp }) => (
+                    <tr key={p.id}>
+                      <td className="py-3 px-4 strong">{programName(p)}</td>
+                      <td className="py-3 px-4">{sp ? num(sp.total_students) : "—"}</td>
+                      <td className="py-3 px-4">{sp ? num(sp.passing) : "—"}</td>
+                      <td className="py-3 px-4">{sp ? num(sp.failing) : "—"}</td>
+                      <td className="py-3 px-4">{sp ? num(sp.incomplete) : "—"}</td>
+                      <td className="py-3 px-4">{sp ? num(sp.dropped) : "—"}</td>
+                      <td className="py-3 px-4">{sp ? rateText(sp.passing_rate) : "—"}</td>
+                      <td className="py-3 px-4">{sp ? gwaText(sp.average_gwa) : "—"}</td>
+                      <td className="py-3 px-4">{sp ? num(sp.latin_honors) : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Card>
 

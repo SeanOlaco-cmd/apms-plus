@@ -1,6 +1,7 @@
 import useApi from "./useApi";
 import { ENROLLMENT_YEARS, byTime, periodShort, yearLabel } from "./academic";
 import { latestBy } from "./format";
+import { combinePerformance } from "./performance";
 
 // Everything the President pages show. Loaded once per page.
 export function usePresidentData() {
@@ -9,9 +10,10 @@ export function usePresidentData() {
   const emp = useApi("/employees");
   const ach = useApi("/dept-achievements");
   const logs = useApi("/class-monitoring-logs");
+  const perf = useApi("/student-performance");
   return {
-    enr: enr.data, ret: ret.data, emp: emp.data, ach: ach.data, logs: logs.data,
-    loading: enr.loading || ret.loading || emp.loading || ach.loading || logs.loading,
+    enr: enr.data, ret: ret.data, emp: emp.data, ach: ach.data, logs: logs.data, perf: perf.data ?? [],
+    loading: enr.loading || ret.loading || emp.loading || ach.loading || logs.loading || perf.loading,
   };
 }
 
@@ -44,7 +46,17 @@ export function collegeSummary(data, { schools, programs, periods, inYear }) {
     label: yearLabel(y),
     values: schools.map((s) => sum(forSchool(s), (x) => Number(x.report?.[`y${y}_new`] ?? 0) + Number(x.report?.[`y${y}_old`] ?? 0))),
   }));
+  // Academic performance: the latest approved report of each program, added per school and college-wide.
+  const yearPerf = approved(data.perf ?? []);
+  const perfLatest = programs.map((p) => ({ p, report: latestBy(yearPerf.filter((r) => r.program_id === p.id)) }));
+  const perfBySchool = schools.map((s) => ({
+    id: s.id, label: s.code, name: s.name,
+    ...combinePerformance(perfLatest.filter((x) => x.p.school_id === s.id).map((x) => x.report)),
+  }));
+
   return {
+    performance: combinePerformance(perfLatest.map((x) => x.report)),
+    perfBySchool,
     totalEnrolled: sum(bySchool, (r) => r.value),
     bySchool,
     byYear,
@@ -90,13 +102,16 @@ export function departmentSummary(data, schoolId, { programs, modules, inYear })
   const approved = (rows) => rows.filter((r) => r.status === "approved" && inYear(r) && r.school_id === schoolId);
   const enrRows = approved(data.enr);
   const retRows = approved(data.ret);
+  const perfRows = approved(data.perf ?? []);
   const perProgram = programs.filter((p) => p.school_id === schoolId).map((p) => {
     const e = latestBy(enrRows.filter((r) => r.program_id === p.id));
     const t = (type) => sum(retRows.filter((r) => r.program_id === p.id), (r) => r.type_counts?.[type]);
-    return { p, e, dropped: t("dropped"), tIn: t("transferee_in"), tOut: t("transferee_out"), sIn: t("shiftee_in"), sOut: t("shiftee_out") };
+    const sp = latestBy(perfRows.filter((r) => r.program_id === p.id));
+    return { p, e, sp, dropped: t("dropped"), tIn: t("transferee_in"), tOut: t("transferee_out"), sIn: t("shiftee_in"), sOut: t("shiftee_out") };
   });
   return {
     perProgram,
+    performance: combinePerformance(perProgram.map((x) => x.sp)),
     totalEnrolled: sum(perProgram, (x) => x.e?.total_enrolled),
     faculty: facultyCounts(approved(data.emp)),
     achievements: approved(data.ach),

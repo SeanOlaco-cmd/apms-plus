@@ -16,6 +16,7 @@ import PresidentPrint from './pages/president/PresidentPrint'
 import DHOverview from './pages/dh/DHOverview'
 import DHEnrollment from './pages/dh/DHEnrollment'
 import DHRetention from './pages/dh/DHRetention'
+import DHPerformance from './pages/dh/DHPerformance'
 
 import DeanOverview from './pages/dean/DeanOverview'
 import DeanApprovals from './pages/dean/DeanApprovals'
@@ -54,7 +55,7 @@ function App() {
         <Route path="change-password" element={<ChangePassword />} />
       </Route>
 
-      {/* Department Head — records enrollment and retention for their own program */}
+      {/* Department Head — records enrollment, retention and academic performance for their own program */}
       <Route path="/dh" element={
         <ProtectedRoute allowedRoles={['department_head']}><DHLayout /></ProtectedRoute>
       }>
@@ -62,6 +63,7 @@ function App() {
         <Route path="dashboard" element={<DHOverview />} />
         <Route path="enrollment" element={<DHEnrollment />} />
         <Route path="retention" element={<DHRetention />} />
+        <Route path="performance" element={<DHPerformance />} />
         <Route path="change-password" element={<ChangePassword />} />
       </Route>
 

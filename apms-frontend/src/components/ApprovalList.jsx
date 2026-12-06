@@ -5,6 +5,7 @@ import useApi from "../lib/useApi";
 import { useAcademic } from "../context/AcademicContext";
 import { isMajor, programChip, programName } from "../lib/academic";
 import { formatDate, num } from "../lib/format";
+import { rateText } from "../lib/performance";
 import { Button, Card, Empty, Loading, Notice, PageHeader, PagerNav, Pills, SectionTitle, usePager } from "./ui";
 
 const STATUS_PILLS = [
@@ -37,12 +38,13 @@ function ListBadge({ status, viewer }) {
   );
 }
 
-// Enrollment + retention reports in one list. Used by the Dean and the VPAA.
+// Enrollment, retention and academic performance reports in one list. Used by the Dean and the VPAA.
 export default function ApprovalList({ viewer, basePath, title, subtitle }) {
   const navigate = useNavigate();
   const { user, schools, schoolPrograms, inYear } = useAcademic();
   const enr = useApi("/enrollment");
   const ret = useApi("/retention-reports");
+  const perf = useApi("/student-performance");
   const [scope, setScope] = useState("all");
   const [status, setStatus] = useState("all");
   const [semester, setSemester] = useState("all");
@@ -56,6 +58,10 @@ export default function ApprovalList({ viewer, basePath, title, subtitle }) {
     ...ret.data.map((r) => ({
       kind: "retention", id: r.id, label: r.batch > 1 ? `Retention Report · Batch ${r.batch}` : "Retention Report", ...common(r),
       details: `${num(r.records_count)} record${Number(r.records_count) === 1 ? "" : "s"}`,
+    })),
+    ...perf.data.map((r) => ({
+      kind: "performance", id: r.id, label: "Academic Performance", ...common(r),
+      details: `${num(r.total_students)} students · ${rateText(r.passing_rate)} passing`,
     })),
   ].filter((r) => inYear(r.raw) && bucket(r.status, viewer));
 
@@ -71,7 +77,7 @@ export default function ApprovalList({ viewer, basePath, title, subtitle }) {
 
   const major = rows.length > 0 && rows.every((r) => isMajor(r.program));
   const pager = usePager(rows, 5, `${scope}|${status}|${semester}`);
-  const loading = enr.loading || ret.loading;
+  const loading = enr.loading || ret.loading || perf.loading;
 
   return (
     <>

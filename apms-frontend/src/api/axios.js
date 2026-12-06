@@ -2,7 +2,8 @@ import axios from 'axios';
 import { clearSession, getToken } from '../lib/session';
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || 'https://apms-production-a74d96c2.up.railway.app/api',
+    // apms-plus: falls back to the local backend, never the live APMS on Railway.
+    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8001/api',
     headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
